@@ -9,8 +9,14 @@ import (
 )
 
 func InitRouter() {
+	//是在 Gin 框架中设置运行模式的常见写法，通常用于根据配置动态切换开发环境（debug）和生产环境（release）
 	gin.SetMode(utils.AppMode)
-	r := gin.Default()
+
+	//r := gin.Default() //默认路由引擎，自带两个中间件
+	r := gin.New() //初始化一个不包含任何中间件的纯净路由引擎，返回一个路由引擎实例
+	r.Use(middleware.Logger())
+	//gin.Recovery()中间件的作用是捕获请求处理链中的panic，恢复程序执行，返回统一的错误响应
+	r.Use(gin.Recovery())
 
 	auth := r.Group("/api/v1")
 	auth.Use(middleware.JwtToken())

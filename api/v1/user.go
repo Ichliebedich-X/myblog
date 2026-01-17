@@ -7,9 +7,11 @@ import (
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"github.com/go-playground/validator/v10"
 )
 
 var code int
+var validate = validator.New() //定义validator实例
 
 //// 查询用户是否存在
 //func UserExist(c *gin.Context) {
@@ -47,7 +49,22 @@ var code int
 // 添加用户2
 func AddUser(c *gin.Context) {
 	var data model.User
-	_ = c.ShouldBindJSON(&data)
+	var msg string
+	_ = c.ShouldBindJSON(&data) //将HTTP请求体中的JSON数据解析并绑定到指定结构体变量data上
+
+	//对结构体数据进行验证
+	err := validate.Struct(data)
+	if err != nil {
+		// 解析校验错误信息
+		msg = "参数校验失败：" + err.Error()
+		code = errmsg.ERROR // 可用自定义错误码如errmsg.ERROR_VALIDATE
+		c.JSON(http.StatusOK, gin.H{
+			"status":  code,
+			"message": msg,
+		})
+		return
+	}
+
 	code = model.CheckUser(data.Username)
 	if code == errmsg.SUCCSE {
 		model.CreateUser(&data)
@@ -76,11 +93,12 @@ func GetUsers(c *gin.Context) {
 	if pageNum == 0 {
 		pageNum = 1
 	}
-	data := model.GetUsers(pageSize, pageNum)
+	data, total := model.GetUsers(pageSize, pageNum)
 	code = errmsg.SUCCSE
 	c.JSON(http.StatusOK, gin.H{
 		"status":  code,
 		"data":    data,
+		"total":   total,
 		"message": errmsg.GetErrMsg(code),
 	})
 }
