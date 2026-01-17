@@ -36,7 +36,9 @@ func InitRouter() {
 
 		//文章模块的路由接口
 		routerV1.POST("article/add", v1.AddArticle)
-		routerV1.GET("article", v1.GetArt)
+		routerV1.GET("article", v1.GetArt)               //查询文章列表
+		routerV1.GET("article/list/:cid", v1.GetCateArt) //查询某分类下全部文章
+		routerV1.GET("article/info/:id", v1.GetArtInfo)  //查询单个文章信息
 		routerV1.PUT("article/:id", v1.EditArt)
 		routerV1.DELETE("article/:id", v1.DeleteArt)
 	}

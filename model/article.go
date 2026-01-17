@@ -9,7 +9,8 @@ import (
 type Article struct {
 	gorm.Model //GORM 框架提供的一个内置结构体，支持软删除
 	//文章分类
-	Category Category `gorm:"foreignKey:Cid"` //指定外键为 Cid
+	//设置关联关系
+	Category Category `gorm:"foreignKey:Cid"json:"category"` //指定外键为 Cid
 	//文章的标题
 	Title string `gorm:"type:varchar(100);not null" json:"title"`
 	//对应文章分类id
@@ -33,18 +34,34 @@ func CreateArt(data *Article) int {
 	return errmsg.SUCCSE
 }
 
-// todo 查询分类下的所有文章
-
-// todo 查询单个文章
-
-// todo 查询文章列表
-func GetArt(pageSize int, pageNum int) []Article {
-	var art []Article
-	err = db.Limit(pageSize).Offset((pageNum - 1) * pageSize).Find(&art).Error
-	if err != nil && err != gorm.ErrRecordNotFound {
-		return nil
+// 查询分类下的所有文章(使用cid关联)
+func GetCateArt(id int, pageSize int, pageNum int) ([]Article, int) {
+	var cateArtList []Article
+	err = db.Preload("Category").Limit(pageSize).Offset((pageNum-1)*pageSize).Where("cid = ?", id).Find(&cateArtList).Error
+	if err != nil {
+		return nil, errmsg.ERROR_CATE_NOT_EXIST
 	}
-	return art
+	return cateArtList, errmsg.SUCCSE
+}
+
+// 查询单个文章
+func GetArtInfo(id int) (Article, int) {
+	var art Article
+	err = db.Preload("Category").Where("id = ?", id).First(&art).Error
+	if err != nil {
+		return art, errmsg.ERROR_ART_NOT_EXIST
+	}
+	return art, errmsg.SUCCSE
+}
+
+// 查询文章列表
+func GetArt(pageSize int, pageNum int) ([]Article, int) {
+	var articleList []Article
+	err = db.Preload("Category").Limit(pageSize).Offset((pageNum - 1) * pageSize).Find(&articleList).Error
+	if err != nil && err != gorm.ErrRecordNotFound {
+		return nil, errmsg.ERROR
+	}
+	return articleList, errmsg.SUCCSE
 }
 
 // 编辑文章

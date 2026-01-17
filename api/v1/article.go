@@ -24,9 +24,37 @@ func AddArticle(c *gin.Context) {
 
 }
 
-//todo查询分类下的所有文章
+// 查询某分类下的所有文章
+func GetCateArt(c *gin.Context) {
+	id, _ := strconv.Atoi(c.Param("cid")) //不要忘了关联外键
+	pageSize, _ := strconv.Atoi(c.Query("pageSize"))
+	pageNum, _ := strconv.Atoi(c.Query("pageNum"))
+	//if pageSize == 0 {
+	//	pageSize = -1
+	//}
+	if pageNum == 0 {
+		pageNum = 1
+	}
+	data, code := model.GetCateArt(id, pageSize, pageNum)
 
-//todo 查询单个文章信息
+	c.JSON(http.StatusOK, gin.H{
+		"status":  code,
+		"data":    data,
+		"message": errmsg.GetErrMsg(code),
+	})
+}
+
+// 查询单个文章信息
+func GetArtInfo(c *gin.Context) {
+	id, _ := strconv.Atoi(c.Param("id"))
+	data, code := model.GetArtInfo(id)
+	c.JSON(http.StatusOK, gin.H{
+		"status":  code,
+		"data":    data,
+		"message": errmsg.GetErrMsg(code),
+	})
+
+}
 
 // 查询文章列表
 func GetArt(c *gin.Context) {
@@ -38,8 +66,8 @@ func GetArt(c *gin.Context) {
 	if pageNum == 0 {
 		pageNum = 1
 	}
-	data := model.GetArt(pageSize, pageNum)
-	code = errmsg.SUCCSE
+	data, code := model.GetArt(pageSize, pageNum)
+	//code = errmsg.SUCCSE
 	c.JSON(http.StatusOK, gin.H{
 		"status":  code,
 		"data":    data,
