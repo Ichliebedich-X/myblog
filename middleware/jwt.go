@@ -10,7 +10,7 @@ import (
 	"github.com/golang-jwt/jwt/v4"
 )
 
-// 生成token命令
+// 生成token密钥
 var JwtKey = []byte(utils.JwtKey)
 
 // 创建结构体接收参数
@@ -25,10 +25,12 @@ func SetToken(username string) (string, int) {
 	SetClaims := MyClaims{
 		Username: username,
 		StandardClaims: jwt.StandardClaims{
-			ExpiresAt: expireTime.Unix(),
-			Issuer:    "My_blog",
+			ExpiresAt: expireTime.Unix(), //过期时间
+			Issuer:    "My_blog",         //签发者
 		},
 	}
+
+	//用HS256生成token
 	reqClaim := jwt.NewWithClaims(jwt.SigningMethodHS256, SetClaims)
 	token, err := reqClaim.SignedString(JwtKey)
 	if err != nil {
@@ -39,6 +41,7 @@ func SetToken(username string) (string, int) {
 
 // 验证token
 func CheckToken(token string) (*MyClaims, int) {
+	//解析token并且验证身份
 	setToken, err := jwt.ParseWithClaims(token, &MyClaims{}, func(token *jwt.Token) (interface{}, error) {
 		return JwtKey, nil
 	})
@@ -58,6 +61,7 @@ func JwtToken() gin.HandlerFunc {
 		// 每次请求都重置错误码，避免全局变量污染
 		code := 0
 
+		//1.获取请求头中的token
 		tokenHeader := c.Request.Header.Get("Authorization")
 		if tokenHeader == "" {
 			code = errmsg.ERROR_TOKEN_EXIST // 未提供Token
@@ -65,11 +69,11 @@ func JwtToken() gin.HandlerFunc {
 				"code":    code,
 				"message": errmsg.GetErrMsg(code),
 			})
-			c.Abort()
+			c.Abort() //终止请求
 			return
 		}
 
-		// 分割Bearer和Token
+		//2.分割Bearer和Token
 		checkToken := strings.SplitN(tokenHeader, " ", 2)
 		if len(checkToken) != 2 || checkToken[0] != "Bearer" {
 			code = errmsg.ERROR_TOKEN_TYPE_WRONG // Token格式错误
@@ -81,19 +85,19 @@ func JwtToken() gin.HandlerFunc {
 			return
 		}
 
-		// 验证Token
+		//3.验证Token有效性
 		key, tCode := CheckToken(checkToken[1])
 		if tCode == errmsg.ERROR { // 这里修正为：如果验证失败
 			code = errmsg.ERROR_TOKEN_WRONG
 			c.JSON(200, gin.H{
-				"code":    code,
+				"code":    code, //返回具体的错误码，如：过期/无效
 				"message": errmsg.GetErrMsg(code),
 			})
 			c.Abort()
 			return
 		}
 
-		// 检查Token是否过期（先确认key不为空）
+		//4.检查Token是否过期（先确认key不为空）
 		if key != nil && time.Now().Unix() > key.ExpiresAt {
 			code = errmsg.ERROR_TOKEN_RUNTIME // Token已过期
 			c.JSON(200, gin.H{
@@ -104,8 +108,8 @@ func JwtToken() gin.HandlerFunc {
 			return
 		}
 
-		// 将用户名存入上下文，供后续接口使用
+		//5. 验证通过：将用户名存入上下文，供后续接口使用
 		c.Set("username", key.Username)
-		c.Next()
+		c.Next() //继续执行后续接口逻辑
 	}
 }

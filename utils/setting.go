@@ -19,6 +19,11 @@ var (
 	DbUser     string
 	DbPassWord string
 	DbName     string
+
+	AccessKey  string
+	SecretKey  string
+	Bucket     string
+	QiniuSever string
 )
 
 // 初始化
@@ -29,6 +34,7 @@ func init() {
 	}
 	LoadServer(file)
 	LoadData(file)
+	loadQiNiu(file)
 }
 
 // 创建结构体
@@ -45,4 +51,11 @@ func LoadData(file *ini.File) {
 	DbUser = file.Section("database").Key("DbUser").MustString("MyBlog")
 	DbPassWord = file.Section("database").Key("DbPassWord").MustString("123456")
 	DbName = file.Section("database").Key("DbName").MustString("MyBlog")
+}
+
+func loadQiNiu(file *ini.File) {
+	AccessKey = file.Section("qiNiu").Key("AccessKey").String()
+	SecretKey = file.Section("qiNiu").Key("SecretKey").String()
+	Bucket = file.Section("qiNiu").Key("Bucket").String()
+	QiniuSever = file.Section("qiNiu").Key("QiniuSever").String()
 }
