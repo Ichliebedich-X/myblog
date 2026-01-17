@@ -43,6 +43,7 @@ func CreateUser(data *User) int {
 	data.Password = ScryptPwd(data.Password)
 	err := db.Create(&data).Error
 	if err != nil {
+
 		return errmsg.ERROR //500
 	}
 	return errmsg.SUCCSE //200

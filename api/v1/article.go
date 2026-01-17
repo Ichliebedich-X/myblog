@@ -1,11 +1,73 @@
 package v1
 
-//添加文章
+import (
+	"my_blog/model"
+	"my_blog/utils/errmsg"
+	"net/http"
+	"strconv"
 
-//查询单个文章
+	"github.com/gin-gonic/gin"
+)
 
-//查询文章列表
+// 添加文章
+func AddArticle(c *gin.Context) {
+	var data model.Article
+	_ = c.ShouldBindJSON(&data) //将HTTP请求体中的JSON数据解析并绑定到指定结构体变量data上
 
-//修改文章
+	code = model.CreateArt(&data)
 
-//删除文章
+	c.JSON(http.StatusOK, gin.H{
+		"status":  code,
+		"data":    data,
+		"message": errmsg.GetErrMsg(code),
+	})
+
+}
+
+//todo查询分类下的所有文章
+
+//todo 查询单个文章信息
+
+// 查询文章列表
+func GetArt(c *gin.Context) {
+	pageSize, _ := strconv.Atoi(c.Query("pageSize"))
+	pageNum, _ := strconv.Atoi(c.Query("pageNum"))
+	//if pageSize == 0 {
+	//	pageSize = -1
+	//}
+	if pageNum == 0 {
+		pageNum = 1
+	}
+	data := model.GetArt(pageSize, pageNum)
+	code = errmsg.SUCCSE
+	c.JSON(http.StatusOK, gin.H{
+		"status":  code,
+		"data":    data,
+		"message": errmsg.GetErrMsg(code),
+	})
+}
+
+// 编辑文章
+func EditArt(c *gin.Context) {
+	var data model.Article
+	id, _ := strconv.Atoi(c.Param("id"))
+	_ = c.ShouldBindJSON(&data) //将HTTP请求体中的JSON数据解析并绑定到指定结构体变量data上
+
+	code = model.EditArt(id, &data)
+
+	c.JSON(http.StatusOK, gin.H{
+		"status":  code,
+		"data":    data,
+		"message": errmsg.GetErrMsg(code),
+	})
+}
+
+// 删除文章
+func DeleteArt(c *gin.Context) {
+	id, _ := strconv.Atoi(c.Param("id")) //strconv.Atoi 函数用于将字符串转换为整数
+	code := model.DeleteArt(id)
+	c.JSON(http.StatusOK, gin.H{
+		"status":  code,
+		"message": errmsg.GetErrMsg(code),
+	})
+}

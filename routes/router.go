@@ -29,8 +29,16 @@ func InitRouter() {
 		routerV1.DELETE("user/:id", v1.DeleteUser)
 
 		//分类模块的路由接口
+		routerV1.POST("category/add", v1.AddCategory)
+		routerV1.GET("category", v1.GetCate)
+		routerV1.PUT("category/:id", v1.EditCate)
+		routerV1.DELETE("category/:id", v1.DeleteCate)
 
 		//文章模块的路由接口
+		routerV1.POST("article/add", v1.AddArticle)
+		routerV1.GET("article", v1.GetArt)
+		routerV1.PUT("article/:id", v1.EditArt)
+		routerV1.DELETE("article/:id", v1.DeleteArt)
 	}
 
 	r.Run(utils.HttpPort)

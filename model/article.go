@@ -1,6 +1,10 @@
 package model
 
-import "gorm.io/gorm"
+import (
+	"my_blog/utils/errmsg"
+
+	"gorm.io/gorm"
+)
 
 type Article struct {
 	gorm.Model //GORM 框架提供的一个内置结构体，支持软删除
@@ -16,4 +20,59 @@ type Article struct {
 	Content string `gorm:"type:longtext" json:"content"`
 	//文章的图片
 	Img string `gorm:"type:varchar(100)" json:"img"`
+}
+
+// 对数据库的操作
+
+// 新增文章
+func CreateArt(data *Article) int {
+	err := db.Create(&data).Error
+	if err != nil {
+		return errmsg.ERROR //500
+	}
+	return errmsg.SUCCSE
+}
+
+// todo 查询分类下的所有文章
+
+// todo 查询单个文章
+
+// todo 查询文章列表
+func GetArt(pageSize int, pageNum int) []Article {
+	var art []Article
+	err = db.Limit(pageSize).Offset((pageNum - 1) * pageSize).Find(&art).Error
+	if err != nil && err != gorm.ErrRecordNotFound {
+		return nil
+	}
+	return art
+}
+
+// 编辑文章
+func EditArt(id int, data *Article) int {
+	var art Article
+	//make 是 Go 中用于初始化引用类型（map、slice、channel）的内置函数，会主动分配内存
+	//map[string]interface{} 定义了 map 的类型
+	var maps = make(map[string]interface{})
+	maps["title"] = data.Title
+	maps["cid"] = data.Cid
+	maps["desc"] = data.Desc
+	maps["content"] = data.Content
+	maps["img"] = data.Img
+	//db.Model(&art)指定操作的模型，GORM 会根据结构体类型确定对应的数据库表（默认是结构体名的复数形式）
+	//作用：明确要更新的表
+	err = db.Model(&art).Where("id = ?", id).Updates(maps).Error
+	if err != nil {
+		return errmsg.ERROR
+	}
+	return errmsg.SUCCSE
+}
+
+// 删除文章
+func DeleteArt(id int) int {
+	var art Article
+	err := db.Where("id = ?", id).Delete(&art).Error
+	if err != nil && err != gorm.ErrRecordNotFound {
+		return errmsg.ERROR
+	}
+	return errmsg.SUCCSE
 }
