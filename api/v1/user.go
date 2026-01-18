@@ -13,40 +13,7 @@ import (
 var code int
 var validate = validator.New() //定义validator实例
 
-//// 查询用户是否存在
-//func UserExist(c *gin.Context) {
-//
-//}
-
 // 添加用户
-//func AddUser(c *gin.Context) {
-//	//new
-//	var data model.User
-//	err := c.ShouldBindJSON(&data)
-//	if err != nil {
-//		// 绑定失败（参数格式错/字段不匹配），直接返回错误
-//		c.JSON(http.StatusBadRequest, gin.H{
-//			"status":  errmsg.ERROR,
-//			"data":    nil,
-//			"message": "参数绑定失败：" + err.Error(), // 提示具体错误原因
-//		})
-//	}
-//
-//	//检查用户名是否已经存在
-//	code = model.CheckUser(data.Username)
-//	if code == errmsg.SUCCSE {
-//		model.CreateUser(&data)
-//	}
-//	if code == errmsg.ERROR_USERNAME_USED {
-//		code = errmsg.ERROR_USERNAME_USED
-//	}
-//	c.JSON(http.StatusOK, gin.H{
-//		"status":  code,
-//		"message": errmsg.GetErrMsg(code),
-//	})
-//}
-
-// 添加用户2
 func AddUser(c *gin.Context) {
 	var data model.User
 	var msg string
@@ -80,7 +47,26 @@ func AddUser(c *gin.Context) {
 	})
 }
 
-//查询单个用户
+// 查询单个用户
+func GetUserInfo(c *gin.Context) {
+	// 从URL参数中获取用户ID
+	id, err := strconv.Atoi(c.Param("id"))
+	if err != nil {
+		code = errmsg.ERROR
+		c.JSON(http.StatusOK, gin.H{
+			"status":  code,
+			"message": "用户ID解析失败：" + err.Error(),
+		})
+		return
+	}
+	// 调用model层查询单个用户
+	data, code := model.GetUserInfo(id)
+	c.JSON(http.StatusOK, gin.H{
+		"status":  code,
+		"data":    data,
+		"message": errmsg.GetErrMsg(code),
+	})
+}
 
 // 查询用户列表
 func GetUsers(c *gin.Context) {

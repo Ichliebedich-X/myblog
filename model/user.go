@@ -6,7 +6,7 @@ import (
 	"my_blog/utils/errmsg"
 
 	"gorm.io/gorm"
-	//"gorm.io/gorm/clause"
+
 	"golang.org/x/crypto/scrypt"
 )
 
@@ -60,6 +60,19 @@ func GetUsers(pageSize int, pageNum int) ([]User, int64) {
 	return users, total
 }
 
+// 查询单个用户
+func GetUserInfo(id int) (User, int) {
+	var user User
+	err := db.Where("id = ?", id).First(&user).Error
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return user, errmsg.ERROR_USER_NOT_EXIST // 用户不存在
+		}
+		return user, errmsg.ERROR // 查询异常（500）
+	}
+	return user, errmsg.SUCCSE // 查询成功（200）
+}
+
 // 编辑用户信息(与修改密码分开)
 func EditUser(id int, data *User) int {
 	var user User
@@ -83,13 +96,6 @@ func DeleteUser(id int) int {
 	}
 	return errmsg.SUCCSE
 }
-
-// 钩子函数
-// 注意方法和钩子函数的区别，方法得需要手动调用，跟钩子函数不需要手动调用
-//func (u *User) BeforeSave(tx *gorm.DB) error {
-//	u.Password = ScryptPwd(u.Password) //用于进行密码加密
-//	return nil
-//}
 
 // 密码加密
 func ScryptPwd(password string) string {

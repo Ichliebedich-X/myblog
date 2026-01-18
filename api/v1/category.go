@@ -28,8 +28,6 @@ func AddCategory(c *gin.Context) {
 
 }
 
-//todo查询分类下的所有文章
-
 // 查询分类列表
 func GetCate(c *gin.Context) {
 	pageSize, _ := strconv.Atoi(c.Query("pageSize"))

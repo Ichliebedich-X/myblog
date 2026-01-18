@@ -43,5 +43,4 @@ func InitDb() {
 	sqlDB.SetMaxIdleConns(10)
 	sqlDB.SetMaxOpenConns(100)
 	sqlDB.SetConnMaxLifetime(10 * time.Second)
-	//sqlDB.Close()
 }

@@ -41,6 +41,7 @@ func InitRouter() {
 		//用户模块的路由接口
 		router.POST("user/add", v1.AddUser)
 		router.GET("users", v1.GetUsers)
+		router.GET("users/info/:id", v1.GetUserInfo)
 		//分类模块的路由接口
 		router.GET("category", v1.GetCate)
 		//文章模块的路由接口
